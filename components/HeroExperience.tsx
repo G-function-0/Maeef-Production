@@ -14,7 +14,7 @@ const HeroSection = () => {
   const scroll = useScroll();
   const groupRef = useRef<THREE.Group>(null);
   
-  const videoUrl = "https://videos.pexels.com/video-files/3163534/3163534-uhd_2560_1440_30fps.mp4";
+  const videoUrl = "https://res.cloudinary.com/du6jz3jgz/video/upload/v1771101121/maeef_rcrt0b.mp4";
   const videoTexture = useVideoTexture(videoUrl, {
     unsuspend: 'canplay',
     muted: true,
