@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAAEF STUDIOS | Immersive Experience</title>
+
+    <!-- Google Fonts: Inter (Variable Weight) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+
+    <!-- tsParticles Library -->
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.11.0/tsparticles.bundle.min.js"></script>
+    
+    <!-- Lenis Smooth Scroll (Updated Version) -->
+    <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+
+    <style>
+        /* --- RESET & GLOBAL STYLES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Essential for Lenis scrolling */
+        html {
+            width: 100%;
+            height: auto; /* Allow height to grow */
+            min-height: 100%;
+        }
+
+        html.lenis, html.lenis body {
+            height: auto;
+        }
+
+        .lenis.lenis-smooth {
+            scroll-behavior: auto !important;
+        }
+
+        .lenis.lenis-smooth [data-lenis-prevent] {
+            overscroll-behavior: contain;
+        }
+
+        .lenis.lenis-stopped {
+            overflow: hidden;
+        }
+
+        .lenis.lenis-scrolling iframe {
+            pointer-events: none;
+        }
+
+        body {
+            background-color: #000000; /* Pitch black background */
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            width: 100%;
+            min-height: 100vh;
+            overflow-y: auto !important; /* Force vertical scrolling capability */
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            overscroll-behavior: none; /* Prevent bounce effects */
+        }
+
+        /* --- NAVIGATION --- */
+        .sticky-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 2rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            mix-blend-mode: difference;
+            pointer-events: none; /* Let clicks pass through empty areas */
+        }
+
+        .nav-logo {
+            font-weight: 800;
+            font-size: 1.5rem;
+            letter-spacing: -0.05em;
+            color: #ffffff;
+            pointer-events: auto;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            pointer-events: auto;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            position: relative;
+            cursor: pointer;
+            opacity: 0.8;
+            transition: opacity 0.3s ease;
+        }
+
+        .nav-link:hover {
+            opacity: 1;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0%;
+            height: 1px;
+            background-color: #ffffff;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .sticky-nav {
+                padding: 1.5rem;
+            }
+            .nav-logo {
+                font-size: 1.2rem;
+            }
+            .nav-links {
+                gap: 1.5rem;
+            }
+            .nav-link {
+                font-size: 0.8rem;
+            }
+        }
+
+        /* --- EXPERIENCE WRAPPER (Pinned Container) --- */
+        .experience-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #000;
+            z-index: 10; /* Above Section 3 */
+        }
+
+        /* --- HERO LAYER --- */
+        .hero-layer {
+            position: absolute;
+            top: 0; 
+            left: 0;
+            width: 100%; 
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            pointer-events: none; /* Allow clicks to pass if needed */
+        }
+
+        .hero-title {
+            font-size: clamp(3rem, 10vw, 8rem);
+            font-weight: 800; /* Start Extra Bold */
+            letter-spacing: -0.02em;
+            text-transform: uppercase;
+            color: #ffffff;
+            text-shadow: 0 0 1px rgba(0,0,0,1); /* Slight shadow to pop off bg */
+            opacity: 0; /* Animated in via JS Intro */
+            transform: translateY(30px);
+            white-space: nowrap;
+            position: relative;
+            z-index: 1;
+            /* Ensure flex container behaviors don't crush spaces */
+            display: flex; 
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .hero-char {
+            display: inline-block;
+            will-change: transform, opacity, font-weight;
+            text-align: center; /* Ensure thinned text stays centered in fixed width box */
+            /* Do not set width here, JS locks it */
+        }
+
+        /* Container for the strokes - Full Screen to allow absolute positioning */
+        #strokeContainer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            z-index: 2; /* On top of text */
+            pointer-events: none;
+        }
+
+        /* Individual Line Segment */
+        .stroke-segment {
+            position: absolute;
+            background-color: #ffffff;
+            height: 2px; /* Thinner to match weight 100 font */
+            transform-origin: center center;
+            /* border-radius: 1px;  Sharp corners preferred for boxy look */
+            box-shadow: none; /* Removed blur for sharpness */
+            will-change: transform, opacity;
+            opacity: 0; /* Initially hidden */
+            visibility: hidden; /* Added visibility hidden to be safe */
+        }
+
+        /* --- POOL LAYER (Lightbulb, Orb, Stick) --- */
+        .pool-layer {
+            position: absolute;
+            top: 0; 
+            left: 0;
+            width: 100%; 
+            height: 100%;
+            z-index: 15;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        /* Lightbulb SVG Container */
+        .lightbulb-wrapper {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            /* GSAP handles centering via transform */
+            z-index: 25; 
+            width: 100px;
+            height: 140px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transform-origin: center center;
+            opacity: 0; /* Initially hidden, revealed by scroll */
+        }
+
+        .lightbulb-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .bulb-glass {
+            fill: #ffffff;
+            filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.8)); 
+        }
+
+        .bulb-base {
+            fill: #888888;
+        }
+
+        /* The Glowing Orb */
+        .orb {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 40px;
+            height: 40px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            /* GSAP handles centering */
+            box-shadow: 
+                0 0 20px 5px rgba(255, 255, 255, 0.9),
+                0 0 50px 20px rgba(200, 220, 255, 0.4),
+                0 0 100px 40px rgba(255, 250, 200, 0.1);
+            z-index: 20;
+            opacity: 0; 
+        }
+
+        /* Big Bang Overlay */
+        .bang-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 40px;
+            height: 40px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            /* GSAP handles centering */
+            z-index: 30;
+            pointer-events: none;
+        }
+
+        /* Pool Stick */
+        .stick-body {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 12px;
+            height: 50vh;
+            background: linear-gradient(
+                to bottom,
+                #ffffff 0%,
+                #e0e0e0 2%,
+                #111111 2.5%,
+                #2a2a2a 40%,
+                #000000 100%
+            );
+            border-radius: 4px 4px 0 0;
+            transform: translateX(-50%) translateY(100%);
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+            z-index: 15;
+            will-change: transform;
+        }
+
+        /* Background Effects (Inside Wrapper) */
+        .ambient-light {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.6;
+            animation: float 20s infinite alternate ease-in-out;
+        }
+
+        .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: radial-gradient(circle, rgba(56, 17, 109, 0.4) 0%, rgba(0,0,0,0) 70%); animation-duration: 25s; }
+        .blob-2 { bottom: -10%; right: -10%; width: 60vw; height: 60vw; background: radial-gradient(circle, rgba(20, 50, 60, 0.4) 0%, rgba(0,0,0,0) 70%); animation-duration: 35s; animation-direction: alternate-reverse; }
+
+        .noise-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScyMDAlJyBoZWlnaHQ9JzIwMCUnPjxmaWx0ZXIgaWQ9J25vaXNlJz48ZmVUdXJidWxlbmNlIHR5cGU9J2ZyYWN0YWxOb2lzZScgYmFzZUZyZXF1ZW5jeT0nMC42NScgbnVtT2N0YXZlcz0nMScgc3RpdGNoVGlsZXM9J3N0aXRjaCcvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPScxMDAlJyBoZWlnaHQ9JzEwMCUnIGZpbHRlcj0ndXJsKCNub2lzZSknIG9wYWNpdHk9JzAuMDUnLz48L3N2Zz4=');
+            opacity: 0.07;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* --- SECTION 3: REVEALED CONTENT --- */
+        .section-3 {
+            position: fixed; /* Stays behind */
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background-color: #000000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1; /* Lowest layer */
+        }
+
+        #tsparticles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .s3-content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .s3-title {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #fff, #666);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .s3-text {
+            color: #888;
+            max-width: 500px;
+            line-height: 1.6;
+        }
+
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.4",
+    "lucide-react": "https://esm.sh/lucide-react@^0.564.0",
+    "react/": "https://esm.sh/react@^19.2.4/",
+    "@google/genai": "https://esm.sh/@google/genai@^1.41.0",
+    "react-markdown": "https://esm.sh/react-markdown@^10.1.0"
+  }
+}
+</script>
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <nav class="sticky-nav">
+        <a href="#top" class="nav-logo">MAAEF</a>
+        <div class="nav-links">
+            <a href="#top" class="nav-link">Intro</a>
+            <a href="#top" class="nav-link">Experience</a>
+            <a href="#section3" class="nav-link">Impact</a>
+        </div>
+    </nav>
+
+    <!-- MAIN PINNED CONTAINER -->
+    <div class="experience-wrapper" id="experienceWrapper">
+        
+        <!-- BACKGROUND FX -->
+        <div class="ambient-light">
+            <div class="blob blob-1"></div>
+            <div class="blob blob-2"></div>
+        </div>
+        <div class="noise-overlay"></div>
+
+        <!-- LAYER 1: HERO TEXT / STROKES -->
+        <div class="hero-layer">
+            <h1 class="hero-title" id="heroTitle">MAAEF STUDIOS</h1>
+            <div id="strokeContainer"></div>
+        </div>
+
+        <!-- LAYER 2: POOL ELEMENTS -->
+        <div class="pool-layer">
+            <!-- Lightbulb -->
+            <div class="lightbulb-wrapper">
+                <svg class="lightbulb-svg" viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
+                    <g class="bulb-base">
+                        <!-- Moved Base DOWN to y=100 so it does not overlap circle (y=50 r=50 ends at 100) -->
+                        <rect x="35" y="100" width="30" height="20" rx="2" />
+                        <rect x="38" y="120" width="24" height="10" rx="2" fill="#555" />
+                        <path d="M35 105 H65 M35 112 H65" stroke="#444" stroke-width="2" />
+                    </g>
+                    <!-- Increased Radius to 50 to FILL width of 100px ViewBox -->
+                    <circle class="bulb-glass" cx="50" cy="50" r="50" />
+                </svg>
+            </div>
+
+            <!-- Elements -->
+            <div class="orb"></div>
+            <div class="bang-overlay"></div>
+            <div class="stick-body"></div>
+        </div>
+    </div>
+
+    <!-- SECTION 3: REVEAL -->
+    <section class="section-3" id="section3">
+        <div id="tsparticles"></div>
+        <div class="noise-overlay"></div>
+        <div class="s3-content">
+            <h2 class="s3-title">THE IMPACT</h2>
+            <p class="s3-text">Energy released. Dimensions bridged. Welcome to the core of the studio.</p>
+        </div>
+    </section>
+
+    <!-- GSAP CDN LINKS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js"></script>
+
+    <!-- JAVASCRIPT ANIMATION LOGIC -->
+    <script>
+        document.addEventListener("DOMContentLoaded", (event) => {
+            gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+            // --- 1. SETUP SMOOTH SCROLL (LENIS) ---
+            const lenis = new Lenis({
+                duration: 1.2,
+                easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                direction: 'vertical',
+                gestureDirection: 'vertical',
+                smooth: true,
+                mouseMultiplier: 1,
+                smoothTouch: false,
+                touchMultiplier: 2,
+            });
+
+            // Use manual RAF for robust scrolling loop
+            function raf(time) {
+                lenis.raf(time);
+                requestAnimationFrame(raf);
+            }
+            requestAnimationFrame(raf);
+
+            // Sync Lenis and ScrollTrigger
+            lenis.on('scroll', ScrollTrigger.update);
+
+            // --- 2. SETUP TIMELINE IMMEDIATELY (Enable Scroll) ---
+            const tlScroll = gsap.timeline({
+                scrollTrigger: {
+                    trigger: ".experience-wrapper",
+                    start: "top top",
+                    end: "+=6000",
+                    scrub: 0.5,
+                    pin: true,
+                    // Refresh on resize to fix any pin spacer issues
+                    invalidateOnRefresh: true 
+                }
+            });
+
+            // --- CENTER OF SCREEN ALIGNMENT FIX ---
+            // Bulb SVG Height: 140 (approx, fits in viewbox)
+            // Glass Center: y=50. 
+            // Element center: y=70 (half of 140).
+            // We want y=50 to be at screen center.
+            // Move up by 20px relative to center (70 - 50 = 20).
+            // 50 / 140 = 0.357 (35.7%)
+            // yPercent -35.7 aligns y=50 to the screen center line.
+            
+            gsap.set(".lightbulb-wrapper", { xPercent: -50, yPercent: -35.7, scale: 0, opacity: 0 }); 
+            
+            // The Orb is a symmetric circle, so -50% centers it perfectly.
+            // Since the bulb's glass is now at screen center, the orb will overlap it perfectly.
+            gsap.set(".orb", { xPercent: -50, yPercent: -50, scale: 0, opacity: 0 });
+            gsap.set(".bang-overlay", { xPercent: -50, yPercent: -50, scale: 0 });
+
+            // --- 3. INTRO ANIMATION (Independent) ---
+            const tlIntro = gsap.timeline({ defaults: { ease: "power3.out" } });
+            tlIntro.to(".hero-title", { duration: 1.5, y: 0, opacity: 1, delay: 0.2 });
+
+            // --- 4. NAVIGATION HANDLERS ---
+            document.querySelectorAll('.nav-link, .nav-logo').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    const targetId = link.getAttribute('href');
+                    e.preventDefault();
+                    if (targetId === '#top') {
+                        lenis.scrollTo(0, { duration: 1.5 });
+                    } else if (targetId === '#section3') {
+                        lenis.scrollTo(8000, { duration: 2.5 });
+                    } else {
+                        lenis.scrollTo(3500, { duration: 2.0 });
+                    }
+                });
+            });
+
+            // --- 5. CONTENT GENERATION (Wait for Fonts) ---
+            document.fonts.ready.then(() => {
+                
+                const heroTitle = document.getElementById("heroTitle");
+                const rawText = heroTitle.innerText;
+
+                // IMPORTANT: Reset any potential intro transforms to 0 before measuring 
+                // to ensure the strokes align perfectly with the text's final position.
+                gsap.set(heroTitle, { y: 0, opacity: 1 });
+                
+                // Split text
+                heroTitle.innerHTML = rawText.split("").map(char => {
+                    if (char === " ") return `<span class="hero-char" style="display: inline-block; width: 0.25em;">&nbsp;</span>`;
+                    return `<span class="hero-char">${char}</span>`;
+                }).join("");
+                
+                // Lock Widths
+                const chars = document.querySelectorAll('.hero-char');
+                chars.forEach(charSpan => {
+                    const w = charSpan.getBoundingClientRect().width;
+                    if (w > 0) charSpan.style.width = `${w}px`;
+                });
+
+                // Stroke Map
+                const strokeMap = {
+                    'M': [[0,1, 0,0], [0,0, 0.5,0.6], [0.5,0.6, 1,0], [1,0, 1,1]],
+                    'A': [[0,1, 0,0.1], [0,0.1, 1,0.1], [1,0.1, 1,1], [0,0.5, 1,0.5]],
+                    'E': [[0,0, 0,1], [0,0, 1,0], [0,0.5, 0.8,0.5], [0,1, 1,1]],
+                    'F': [[0,0, 0,1], [0,0, 1,0], [0,0.5, 0.8,0.5]],
+                    'S': [[1,0, 0,0], [0,0, 0,0.5], [0,0.5, 1,0.5], [1,0.5, 1,1], [1,1, 0,1]],
+                    'T': [[0,0, 1,0], [0.5,0, 0.5,1]],
+                    'U': [[0,0, 0,1], [0,1, 1,1], [1,1, 1,0]],
+                    'D': [[0,0, 0,1], [0,0, 0.8,0], [0.8,0, 0.8,1], [0.8,1, 0,1]],
+                    'I': [[0.5,0, 0.5,1]],
+                    'O': [[0,0, 1,0], [1,0, 1,1], [1,1, 0,1], [0,1, 0,0]],
+                    ' ': [] 
+                };
+
+                const container = document.getElementById('strokeContainer');
+                const segments = [];
+                const centerX = window.innerWidth / 2;
+                const centerY = window.innerHeight / 2;
+
+                chars.forEach((charSpan, index) => {
+                    const char = rawText[index];
+                    if(char === ' ' || !strokeMap[char]) return;
+
+                    const rect = charSpan.getBoundingClientRect();
+                    const charW = rect.width;
+                    const charH = rect.height;
+                    const charCenterX = rect.left + charW / 2;
+                    const charCenterY = rect.top + charH / 2;
+
+                    strokeMap[char].forEach(coords => {
+                        const [x1, y1, x2, y2] = coords;
+                        const px1 = (x1 - 0.5) * charW;
+                        const py1 = (y1 - 0.5) * charH;
+                        const px2 = (x2 - 0.5) * charW;
+                        const py2 = (y2 - 0.5) * charH;
+
+                        const dx = px2 - px1;
+                        const dy = py2 - py1;
+                        const len = Math.sqrt(dx*dx + dy*dy);
+                        const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+                        
+                        const mx = (px1 + px2) / 2;
+                        const my = (py1 + py2) / 2;
+                        
+                        const finalX = charCenterX + mx;
+                        const finalY = charCenterY + my;
+
+                        const el = document.createElement('div');
+                        el.classList.add('stroke-segment');
+                        el.style.width = `${len}px`;
+                        container.appendChild(el);
+
+                        segments.push({
+                            el: el,
+                            originX: finalX - (len/2), 
+                            originY: finalY,
+                            originRot: angle,
+                            len: len
+                        });
+
+                        gsap.set(el, { x: finalX - (len/2), y: finalY, rotation: angle, opacity: 0 });
+                    });
+                });
+                
+                // Restart intro animation now that metrics are done
+                tlIntro.invalidate().restart();
+
+                // --- 6. ADD ANIMATIONS TO TIMELINE ---
+                // STEP 1: THINNING (Restore)
+                // Quickly animate font-weight from 800 to 100
+                tlScroll.to(".hero-char", { fontWeight: 100, duration: 0.5, ease: "none" }, 0);
+
+                // STEP 2: TRANSFORMATION (Text -> Strokes)
+                // Swap visibility after thinning
+                tlScroll
+                    .to(".hero-title", { autoAlpha: 0, duration: 0.05, ease: "linear" }, 0.5)
+                    .to(".stroke-segment", { autoAlpha: 1, duration: 0.05, ease: "linear" }, 0.5);
+
+                // STEP 3: SCATTER
+                // Start scattering immediately after swap
+                tlScroll.to(".stroke-segment", {
+                    x: (i) => segments[i].originX + gsap.utils.random(-80, 80),
+                    y: (i) => segments[i].originY + gsap.utils.random(-80, 80),
+                    rotation: (i) => segments[i].originRot + gsap.utils.random(-180, 180),
+                    duration: 1.5,
+                    ease: "power2.inOut"
+                }, 0.55); // Start slightly after swap
+
+                // STEP 4: HEXAGON
+                tlScroll.to(".stroke-segment", {
+                    x: (i) => {
+                        const count = segments.length;
+                        const radius = 160;
+                        const theta = (i / count) * Math.PI * 2;
+                        const sides = 6;
+                        const segmentAngle = (Math.PI * 2) / sides;
+                        const localTheta = (theta + (Math.PI/6)) % segmentAngle - (segmentAngle/2);
+                        const r = (radius * Math.cos(segmentAngle/2)) / Math.cos(localTheta);
+                        return centerX + (r * Math.cos(theta)) - (segments[i].len / 2);
+                    },
+                    y: (i) => {
+                        const count = segments.length;
+                        const radius = 160;
+                        const theta = (i / count) * Math.PI * 2;
+                        const sides = 6;
+                        const segmentAngle = (Math.PI * 2) / sides;
+                        const localTheta = (theta + (Math.PI/6)) % segmentAngle - (segmentAngle/2);
+                        const r = (radius * Math.cos(segmentAngle/2)) / Math.cos(localTheta);
+                        return centerY + (r * Math.sin(theta));
+                    },
+                    rotation: (i) => {
+                        const count = segments.length;
+                        const theta = (i / count) * Math.PI * 2;
+                        const sides = 6;
+                        const segmentAngle = (Math.PI * 2) / sides;
+                        const sector = Math.floor((theta + (Math.PI/6)) / segmentAngle);
+                        const sideAngle = sector * segmentAngle; 
+                        return (sideAngle * 180 / Math.PI) + 90; 
+                    },
+                    scale: 1,
+                    duration: 3,
+                    ease: "power2.inOut"
+                });
+
+                // STEP 5: CIRCLE
+                tlScroll.to(".stroke-segment", {
+                    x: (i) => {
+                        const count = segments.length;
+                        const radius = 130;
+                        const theta = (i / count) * Math.PI * 2;
+                        return centerX + (radius * Math.cos(theta)) - (segments[i].len / 2);
+                    },
+                    y: (i) => {
+                        const count = segments.length;
+                        const radius = 130;
+                        const theta = (i / count) * Math.PI * 2;
+                        return centerY + (radius * Math.sin(theta));
+                    },
+                    rotation: (i) => {
+                        const count = segments.length;
+                        const theta = (i / count) * Math.PI * 2;
+                        return (theta * 180 / Math.PI) + 90;
+                    },
+                    duration: 3,
+                    ease: "power2.inOut"
+                });
+                
+                // STEP 6: PRE-BULB
+                tlScroll.to(".stroke-segment", { scale: 0.5, rotation: "+=180", duration: 2, ease: "power1.inOut" });
+
+                // STEP 7: BULB REVEAL
+                tlScroll
+                    .to(".stroke-segment", { scale: 0, opacity: 0, duration: 1, ease: "power2.in" })
+                    .to(".lightbulb-wrapper", { scale: 2.5, opacity: 1, duration: 1.5, ease: "power2.out" }, "<");
+
+                // STEP 8: BULB ROTATE
+                tlScroll
+                    .to(".lightbulb-wrapper", { rotation: 360, scale: 0.2, opacity: 0, duration: 2, ease: "power1.inOut" }, "+=0.2")
+                    .to(".bulb-base", { y: -20, opacity: 0, duration: 1.5, ease: "power1.in" }, "<");
+                
+                // STEP 9: ORB & STICK
+                tlScroll
+                    .to(".orb", { scale: 1, opacity: 1, duration: 1.5, ease: "back.out(1.7)" }, "-=1.0")
+                    .to(".stick-body", { y: "0%", ease: "power2.out", duration: 1.5 });
+                
+                // STEP 10: IMPACT
+                tlScroll
+                    .to(".bang-overlay", { scale: 200, duration: 0.2, ease: "expo.in" })
+                    .to(".experience-wrapper", { opacity: 0, duration: 1, ease: "power1.inOut" })
+                    .to(".s3-content", { opacity: 1, scale: 1, duration: 1 }, "<+0.5");
+
+                // Force refresh to handle environment hiccups
+                setTimeout(() => ScrollTrigger.refresh(), 500);
+            });
+
+            // --- PARTICLES ---
+            tsParticles.load("tsparticles", {
+                fpsLimit: 60,
+                interactivity: {
+                    events: {
+                        onHover: { enable: true, mode: "bubble" },
+                        onClick: { enable: true, mode: "push" },
+                        resize: true
+                    },
+                    modes: {
+                        bubble: { distance: 200, size: 5, duration: 2, opacity: 0.8 },
+                        push: { quantity: 4 }
+                    }
+                },
+                particles: {
+                    color: { value: "#ffffff" },
+                    links: { color: "#ffffff", distance: 150, enable: true, opacity: 0.3, width: 1 },
+                    move: { enable: true, speed: 1.5, direction: "none", random: false, straight: false, outModes: "out" },
+                    number: { density: { enable: true, area: 800 }, value: 150 },
+                    opacity: { value: 1 },
+                    shape: { type: "circle" },
+                    size: { value: { min: 2, max: 3 } }
+                },
+                detectRetina: true,
+                fullScreen: { enable: false, zIndex: 0 },
+                background: { color: "#000000" }
+            });
+        });
+    </script>
+</body>
+</html>
